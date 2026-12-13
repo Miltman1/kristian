@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><meta name="referrer" content="no-referrer"><style>[hidden]{display:none!important}#account input{font:inherit;width:100%;padding:12px;margin:8px 0 16px;border:1px solid #b4c8bf;border-radius:9px}#account button{margin:4px}#account{margin-bottom:20px}#note{overflow-wrap:anywhere}@media print{#account{display:none}}</style>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kristian | Business Discovery</title>
@@ -494,7 +494,14 @@
       </p>
     </header>
 
-    <section class="progress-card">
+    <section id="account" class="form-card">
+<h2 id="heading">Sign in to your workbook</h2>
+<p role="status" id="note"></p>
+<form id="signin" hidden><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="btn btn-primary">Sign in</button><button type="button" class="btn btn-secondary" id="reset">Set or reset password</button></form>
+<form id="setup" hidden><label>New password (at least 12 characters)<input id="newpw" type="password" autocomplete="new-password" minlength="12" required></label><label>Confirm password<input id="again" type="password" autocomplete="new-password" required></label><button class="btn btn-primary">Save password</button></form>
+<button hidden class="btn btn-secondary" id="retry">Retry save</button>
+<button hidden class="btn btn-outline" id="logout">Sign out</button></section>
+<div id="book" hidden><section class="progress-card">
 
       <div class="progress-heading">
         <strong>Your progress</strong>
@@ -512,7 +519,7 @@
       </div>
 
       <div class="save-status" id="saveStatus" role="status">
-        Your answers are automatically saved on this device.
+        Loading…
       </div>
 
     </section>
@@ -528,12 +535,12 @@
     <footer class="footer">
       Business Discovery • Colorado Springs, Colorado
       <br>
-      Your answers remain on your device until you choose to share them.
+      Milton can view saved drafts and submitted answers.
     </footer>
 
-  </main>
+  </div></main>
 
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 
     const sections = [
 
@@ -934,55 +941,9 @@
     let answers = {};
     let currentSection = 0;
 
-    try {
-      const saved = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || "{}"
-      );
-
-      answers = saved.answers || {};
-
-      currentSection =
-        Number.isInteger(saved.currentSection)
-        && saved.currentSection >= 0
-        && saved.currentSection <= sections.length
-          ? saved.currentSection
-          : 0;
-
-    } catch (error) {
-      answers = {};
-      currentSection = 0;
-    }
-
-    const formCard = document.getElementById("formCard");
-    const sectionNav = document.getElementById("sectionNav");
-
-    function saveAnswers() {
-
-      try {
-
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            answers,
-            currentSection
-          })
-        );
-
-        document.getElementById("saveStatus").textContent =
-          "✓ Progress saved automatically on this device.";
-
-      } catch (error) {
-
-        document.getElementById("saveStatus").textContent =
-          "Automatic saving unavailable. Download your answers before leaving.";
-
-      }
-
-      updateProgress();
-      renderNavigation();
-    }
-
-    function isAnswered(question) {
+    const formCard=document.getElementById("formCard"), sectionNav=document.getElementById("sectionNav");
+function saveAnswers(){updateProgress();renderNavigation();if(!editable || JSON.stringify(answers)===snapshot && !busy)return; dirty=true;statusText('Saving changes…');clearTimeout(timer);timer=setTimeout(()=>flush(),550)}
+function isAnswered(question) {
 
       const value = answers[question.id];
 
@@ -1525,6 +1486,7 @@
         )
       );
 
+      if(editable)reviewActions.appendChild(createButton("Submit and lock answers","btn-primary",()=>{if(dirty||busy)return note("Wait for your draft to save first.");if(confirm("Submit now? This locks your answers."))flush(true)}));
       formCard.appendChild(reviewActions);
 
       const message = document.createElement("p");
@@ -1613,16 +1575,63 @@
 
     }
 
-    renderNavigation();
-    updateProgress();
-
-    if (currentSection === sections.length) {
-      renderReview();
-    } else {
-      renderSection();
-    }
-
-  </script>
-
-</body>
-</html>
+const $=id=>document.getElementById(id),note=s=>$('note').textContent=s,statusText=s=>$('saveStatus').textContent=s;
+const base='https://miltman1.github.io/kristian/';
+let client,editable=false,dirty=false,busy=false,timer,rev=-1,snapshot='',poll;
+const params=new URLSearchParams(location.hash.slice(1)),mode=params.get('type'),problem=params.has('error')||new URLSearchParams(location.search).has('error');
+function clean(){history.replaceState(null,'',location.pathname)}
+async function flush(final=false){
+ if(!editable||busy||(!dirty&&!final))return;
+ busy=true;dirty=false;formCard.inert=final;sectionNav.inert=final;
+ const sent=JSON.stringify(answers);
+ try{
+ const {data:r,error}=await client.from('apparel_workbook').update({answers:JSON.parse(sent),submitted:final}).eq('id',1).eq('revision',rev).select().single();
+ if(error)throw error;
+ rev=r.revision;snapshot=sent;$('retry').hidden=true;statusText('Saved to Supabase · '+new Date(r.updated_at).toLocaleString());
+ if(final){editable=false;display(r,false)}
+ }catch(e){dirty=true;$('retry').hidden=false;statusText('Not saved. Download a copy before reloading.');note('Check your connection or sign in again. If another tab edited this draft, reload after downloading.');busy=false;formCard.inert=sectionNav.inert=false;return}
+ busy=false;formCard.inert=sectionNav.inert=false;if(dirty)flush()
+}
+function display(r,viewer){
+ rev=r.revision;answers=r.answers;snapshot=JSON.stringify(answers);editable=!viewer&&!r.submitted;
+ $('heading').textContent=viewer?'Milton · Response dashboard':r.submitted?'Answers submitted':'Kristian · Your workbook';
+ note(viewer?'Read only. Refreshes every 15 seconds.':editable?'Milton can see your drafts as you work.':'Your answers are locked. You can still download a copy.');
+ $('book').hidden=false;sectionNav.hidden=!editable;updateProgress();
+ statusText((r.submitted?'Submitted':'Draft')+' · '+new Date(r.updated_at).toLocaleString());
+ if(editable){
+ renderNavigation();renderSection();
+ try{let draft=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}').answers;
+ if(!Object.keys(answers).length&&draft&&Object.keys(draft).length&&confirm('Import this browser’s earlier answers and save them to Supabase for Milton to see?')){answers=draft;renderSection();saveAnswers()}}catch{}
+ }else{currentSection=sections.length;renderReview();formCard.querySelectorAll('.review-section button,.actions').forEach(b=>b.hidden=true)}
+}
+async function openBook(){
+ $('signin').hidden=$('setup').hidden=true;$('logout').hidden=false;
+ const {data:{user}}=await client.auth.getUser();
+ if(!user){$('signin').hidden=false;note('Sign in to continue.');return}
+ async function refresh(){
+ let {data:r,error}=await client.from('apparel_workbook').select().eq('id',1).single();
+ if(error){note('Could not load responses. Check your connection and account.');return}
+ let viewer=r.viewer_email.toLowerCase()===user.email.toLowerCase();
+ if(rev!==r.revision)display(r,viewer);
+ if(viewer&&!poll)poll=setInterval(refresh,15000)
+ }
+ await refresh()
+}
+$('signin').onsubmit=async e=>{e.preventDefault();const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('pw').value});if(error)return note(error.message);$('pw').value='';await openBook()};
+$('reset').onclick=async()=>{if(!$('email').reportValidity())return;
+ const {error}=await client.auth.resetPasswordForEmail($('email').value.trim(),{redirectTo:base});note(error?error.message:'Check your email for a new link. Open it to choose a password.')};
+$('setup').onsubmit=async e=>{e.preventDefault();if($('newpw').value!==$('again').value)return note('Passwords must match.');
+ const {error}=await client.auth.updateUser({password:$('newpw').value});if(error)return note(error.message);sessionStorage.removeItem('km-setup');$('setup').reset();await openBook()};
+$('logout').onclick=async()=>{if(dirty||busy)return note('Save your changes first.');clearInterval(poll);await client.auth.signOut({scope:'local'});sessionStorage.removeItem('km-setup');location.replace(location.pathname)};
+$('retry').onclick=()=>flush();
+window.onbeforeunload=e=>{if(busy||dirty){e.preventDefault();e.returnValue=''}};
+async function init(){
+ client=window.supabase.createClient('https://jnvnedibicadrmipyvmp.supabase.co','sb_publishable_D7g7KjAhMn7B8zzzQcHpSw_Qg3AlGnX',{auth:{storage:sessionStorage,flowType:'implicit'}});
+ const {data:{session},error}=await client.auth.getSession();clean();
+ if(problem||error||!session){$('signin').hidden=false;note(problem||error||mode?'This link could not be used. Enter your email and choose Set or reset password.':'Enter your account details.');return}
+ if(mode==='invite'||mode==='recovery')sessionStorage.setItem('km-setup',session.user.id);
+ if(sessionStorage.getItem('km-setup')===session.user.id){$('heading').textContent='Create your password';$('setup').hidden=false;$('logout').hidden=false;return}
+ await openBook()
+}
+init().catch(()=>note('Unable to connect. Check your internet connection and reload.'));
+</script></body></html>
