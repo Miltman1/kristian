@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kristian | Business Discovery</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --background: #f3f5f2;
+      --primary: #173d35;
+      --secondary: #27765f;
+      --accent: #dff1e8;
+      --text: #20312c;
+      --muted: #687971;
+      --border: #dce5df;
+      --white: #ffffff;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 25px 20px 60px;
+    }
+
+    .hero {
+      background: var(--primary);
+      color: white;
+      padding: 40px;
+      border-radius: 22px;
+      margin-bottom: 24px;
+    }
+
+    .hero-tag {
+      color: #a9d9c5;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 44px);
+      line-height: 1.15;
+      margin: 16px 0;
+      letter-spacing: -1px;
+    }
+
+    .hero p {
+      color: #d3e8de;
+      max-width: 650px;
+      font-size: 16px;
+      margin-bottom: 0;
+    }
+
+    .progress-card {
+      background: white;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    .progress-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .progress-heading strong {
+      font-size: 15px;
+    }
+
+    #progressText {
+      font-size: 14px;
+      color: var(--secondary);
+      font-weight: bold;
+    }
+
+    .progress-track {
+      background: #e9efeb;
+      border-radius: 50px;
+      height: 9px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      background: var(--secondary);
+      height: 100%;
+      width: 0;
+      border-radius: 50px;
+      transition: width 0.3s ease;
+    }
+
+    .save-status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .section-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .nav-button {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      transition: 0.2s;
+      font-size: 14px;
+    }
+
+    .nav-button:hover {
+      border-color: var(--secondary);
+    }
+
+    .nav-button.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .nav-button.completed:not(.active) {
+      background: var(--accent);
+      border-color: #b4d9c7;
+    }
+
+    .nav-number {
+      display: block;
+      font-weight: bold;
+      font-size: 12px;
+      opacity: 0.75;
+      margin-bottom: 5px;
+    }
+
+    .form-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 35px;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.025);
+    }
+
+    .section-tag {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 30px;
+      background: var(--accent);
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    h2 {
+      font-size: 28px;
+      line-height: 1.25;
+      margin: 15px 0;
+      color: var(--primary);
+    }
+
+    .description {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 30px;
+    }
+
+    .question {
+      margin-bottom: 28px;
+    }
+
+    .question-label {
+      display: block;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .question-number {
+      color: var(--secondary);
+      margin-right: 5px;
+    }
+
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      padding: 15px;
+      font-family: inherit;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafcfb;
+      color: var(--text);
+      resize: vertical;
+      line-height: 1.5;
+      transition: 0.2s;
+    }
+
+    textarea {
+      min-height: 105px;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(39,118,95,0.12);
+      background: white;
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .checkbox-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 10px;
+      background: #fafcfb;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .checkbox-option:hover {
+      border-color: var(--secondary);
+    }
+
+    .checkbox-option:has(input:checked) {
+      background: var(--accent);
+      border-color: var(--secondary);
+    }
+
+    input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--secondary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .hint {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 35px;
+      padding-top: 25px;
+      border-top: 1px solid var(--border);
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .btn {
+      padding: 14px 22px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+
+    .btn-secondary {
+      background: #edf2ef;
+      color: var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: #dae8e0;
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--primary);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 25px 10px;
+    }
+
+    .review-section {
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .review-section h3 {
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .review-question {
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 15px;
+    }
+
+    .review-answer {
+      color: #485e54;
+      background: #f4f7f5;
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .incomplete {
+      color: #9c6c25;
+      font-style: italic;
+    }
+
+    .notice {
+      padding: 18px;
+      background: var(--accent);
+      border-radius: 12px;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+
+    .review-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 25px 0;
+    }
+
+    #message {
+      font-size: 14px;
+      color: var(--secondary);
+      font-weight: bold;
+    }
+
+    @media (max-width: 650px) {
+      .container {
+        padding: 15px 12px 40px;
+      }
+
+      .hero {
+        padding: 26px 22px;
+      }
+
+      .section-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-card {
+        padding: 23px 18px;
+      }
+
+      .checkbox-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-button {
+        font-size: 13px;
+        padding: 12px;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+
+      .actions .btn,
+      .review-actions .btn {
+        flex-grow: 1;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      .hero {
+        background: white;
+        color: black;
+        padding: 0;
+      }
+
+      .hero p,
+      .hero-tag,
+      .progress-card,
+      .section-nav,
+      .actions,
+      .review-actions,
+      .footer,
+      .notice,
+      #message,
+      button {
+        display: none;
+      }
+
+      .form-card {
+        border: none;
+        padding: 0;
+        box-shadow: none;
+      }
+
+      .review-answer {
+        background: white;
+        padding: 4px 0;
+      }
+
+      .review-item {
+        break-inside: avoid;
+      }
+
+      .review-section h3 {
+        break-after: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header class="hero">
+      <div class="hero-tag">
+        Business Discovery Workbook
+      </div>
+
+      <h1>Kristian, let's build something together.</h1>
+
+      <p>
+        We want you to be part of creating this business from the
+        very beginning. Your ideas, interests, creativity and goals
+        will help us determine what kind of business we should build
+        and which opportunities we should explore.
+      </p>
+
+      <p>
+        There are no right or wrong answers. Take your time, be
+        honest and think about what you would genuinely enjoy doing.
+      </p>
+    </header>
+
+    <section class="progress-card">
+
+      <div class="progress-heading">
+        <strong>Your progress</strong>
+        <span id="progressText">0% completed</span>
+      </div>
+
+      <div class="progress-track">
+        <div id="progressBar"
+             role="progressbar"
+             aria-label="Questionnaire progress"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="0">
+        </div>
+      </div>
+
+      <div class="save-status" id="saveStatus" role="status">
+        Your answers are automatically saved on this device.
+      </div>
+
+    </section>
+
+    <nav class="section-nav"
+         id="sectionNav"
+         aria-label="Questionnaire sections">
+    </nav>
+
+    <section class="form-card" id="formCard">
+    </section>
+
+    <footer class="footer">
+      Business Discovery • Colorado Springs, Colorado
+      <br>
+      Your answers remain on your device until you choose to share them.
+    </footer>
+
+  </main>
+
+  <script>
+
+    const sections = [
+
+      {
+        title: "Business Identity and Branding",
+        shortTitle: "Brand Identity",
+
+        description:
+          "Let's start by identifying what you want this business to represent and how you want people to recognize it.",
+
+        questions: [
+
+          {
+            id: "business_names",
+            label:
+              "What would you like to name the business? Give us three options.",
+            placeholder:
+              "1. First business name\n2. Second business name\n3. Third business name"
+          },
+
+          {
+            id: "name_meaning",
+            label:
+              "Is there a meaning behind any of those names?",
+            placeholder:
+              "Explain why you chose these names..."
+          },
+
+          {
+            id: "brand_colors",
+            label:
+              "What colors would you like associated with the business?",
+            placeholder:
+              "Black, gold, white, green, red..."
+          },
+
+          {
+            id: "logo_style",
+            label:
+              "What kind of logo would you like?",
+            placeholder:
+              "Describe the symbols, lettering or style you imagine..."
+          },
+
+          {
+            id: "brand_personality",
+            label:
+              "Would you prefer a professional, modern, urban, artistic or luxury brand?",
+            placeholder:
+              "Describe the personality you want the business to have..."
+          },
+
+          {
+            id: "favorite_brands",
+            label:
+              "Are there any existing clothing brands you admire? Why?",
+            placeholder:
+              "List the brands and what you like about them..."
+          }
+
+        ]
+      },
+
+      {
+        title: "Creativity and Design Preferences",
+        shortTitle: "Creative Direction",
+
+        description:
+          "We want to understand your personal style and what kind of products you would feel excited about creating.",
+
+        questions: [
+
+          {
+            id: "artwork_preferences",
+            label:
+              "What type of artwork do you personally like?",
+            placeholder:
+              "Graffiti, illustrations, typography, cars, nature, minimalist designs..."
+          },
+
+          {
+            id: "personal_clothing",
+            label:
+              "What kind of clothing do you normally wear?",
+            placeholder:
+              "Describe your personal clothing style..."
+          },
+
+          {
+            id: "design_interest",
+            label:
+              "What designs would you enjoy creating and producing?",
+            placeholder:
+              "Describe some ideas you would enjoy bringing to life..."
+          },
+
+          {
+            id: "custom_original",
+            label:
+              "Are you interested in original artwork, personalized products or both?",
+            placeholder:
+              "Explain which option interests you and why..."
+          },
+
+          {
+            id: "learn_design",
+            label:
+              "Would you be interested in learning graphic design?",
+            placeholder:
+              "Tell us what you would like to learn..."
+          },
+
+          {
+            id: "design_examples",
+            label:
+              "Can you provide five examples of designs or products you would like to create?",
+            hint:
+              "You can paste website links, Instagram links, Pinterest links or describe your ideas.",
+
+            placeholder:
+              "1. Example or link\n2. Example or link\n3. Example or link\n4. Example or link\n5. Example or link"
+          }
+
+        ]
+      },
+
+      {
+        title: "Target Audience and Interests",
+        shortTitle: "Target Audience",
+
+        description:
+          "Choosing an audience you understand can help us create products that people genuinely want to purchase.",
+
+        questions: [
+
+          {
+            id: "target_markets",
+            type: "checkbox",
+
+            label:
+              "Which of the following markets would you enjoy working with?",
+
+            hint:
+              "Select all that interest you.",
+
+            options: [
+              "Automotive and car enthusiasts",
+              "Construction and trade businesses",
+              "Sports and fitness",
+              "Gaming and anime-inspired original artwork",
+              "Streetwear and urban fashion",
+              "Hispanic and Latin culture",
+              "Christian and faith-based apparel",
+              "Military families and veterans",
+              "Outdoor and Colorado lifestyle",
+              "Dog and pet owners",
+              "Small business uniforms",
+              "Personalized gifts and special occasions"
+            ]
+          },
+
+          {
+            id: "top_three_audiences",
+            label:
+              "Which three audiences interest you the most?",
+            placeholder:
+              "1. First choice\n2. Second choice\n3. Third choice"
+          },
+
+          {
+            id: "audience_connection",
+            label:
+              "Which audience do you understand or relate to personally?",
+            placeholder:
+              "Explain your connection to this audience..."
+          },
+
+          {
+            id: "potential_customers",
+            label:
+              "Do you know anyone within these communities who could become a customer?",
+            placeholder:
+              "Think about friends, businesses, groups or communities..."
+          },
+
+          {
+            id: "other_markets",
+            label:
+              "Are there any other audiences you would like to explore?",
+            placeholder:
+              "Tell us about any additional markets or communities..."
+          }
+
+        ]
+      },
+
+      {
+        title: "Products and Services",
+        shortTitle: "Products",
+
+        description:
+          "Let's determine what products you would be most interested in producing and selling.",
+
+        questions: [
+
+          {
+            id: "preferred_products",
+            type: "checkbox",
+
+            label:
+              "What products would you like to start with?",
+
+            hint:
+              "Select all products you would be interested in creating.",
+
+            options: [
+              "T-shirts",
+              "Hoodies",
+              "Sweatshirts",
+              "Hats and caps",
+              "Work uniforms",
+              "Mugs and tumblers",
+              "Bags",
+              "Personalized accessories"
+            ]
+          },
+
+          {
+            id: "collection_custom",
+            label:
+              "Would you prefer creating your own clothing collection or fulfilling custom orders?",
+            placeholder:
+              "You can choose either option or explain how you would combine both..."
+          },
+
+          {
+            id: "order_size",
+            label:
+              "Would you enjoy working on individual personalized products or larger business orders?",
+            placeholder:
+              "Tell us which type of production you would prefer..."
+          },
+
+          {
+            id: "production_techniques",
+            label:
+              "Would you be interested in learning additional production techniques, such as embroidery?",
+            placeholder:
+              "Embroidery, vinyl cutting, sublimation, DTF printing..."
+          }
+
+        ]
+      },
+
+      {
+        title: "Skills and Experience",
+        shortTitle: "Skills & Experience",
+
+        description:
+          "Understanding your current skills will help us determine what equipment, training and support you will need.",
+
+        questions: [
+
+          {
+            id: "equipment_experience",
+            label:
+              "Have you worked with any printing or manufacturing equipment before?",
+            placeholder:
+              "Describe any equipment, machinery or tools you have used..."
+          },
+
+          {
+            id: "art_experience",
+            label:
+              "Do you have experience with drawing, painting or graphic design?",
+            placeholder:
+              "Include personal hobbies or previous projects..."
+          },
+
+          {
+            id: "machine_learning",
+            label:
+              "How comfortable are you with learning new machinery?",
+            placeholder:
+              "Describe how you normally learn to use new tools..."
+          },
+
+          {
+            id: "strongest_skills",
+            label:
+              "What do you consider your strongest skills?",
+            placeholder:
+              "Creativity, attention to detail, organization, working with your hands..."
+          },
+
+          {
+            id: "skills_to_develop",
+            label:
+              "What skills would you like to develop?",
+            placeholder:
+              "What would you like to become better at?"
+          },
+
+          {
+            id: "enjoyable_work",
+            label:
+              "What type of work do you enjoy doing the most?",
+            placeholder:
+              "Describe the kind of work that keeps you interested..."
+          },
+
+          {
+            id: "avoid_work",
+            label:
+              "What type of work would you prefer to avoid?",
+            placeholder:
+              "Be honest so we can build responsibilities around your strengths..."
+          }
+
+        ]
+      },
+
+      {
+        title: "Business Involvement and Responsibilities",
+        shortTitle: "Your Role",
+
+        description:
+          "We want to understand how involved you would like to be in the business and which responsibilities you would feel comfortable managing.",
+
+        questions: [
+
+          {
+            id: "responsibilities",
+            type: "checkbox",
+
+            label:
+              "Which responsibilities would you be willing to take on?",
+
+            hint:
+              "Select everything you would be comfortable doing or learning.",
+
+            options: [
+              "Operating equipment",
+              "Creating designs",
+              "Preparing customer orders",
+              "Managing inventory",
+              "Quality control",
+              "Packaging and shipping",
+              "Local deliveries",
+              "Purchasing supplies",
+              "Meeting customers",
+              "Visiting local businesses",
+              "Selling at community events",
+              "Taking product photographs and videos",
+              "Learning basic business management"
+            ]
+          },
+
+          {
+            id: "business_management",
+            label:
+              "Would you like to eventually manage the business yourself?",
+            placeholder:
+              "Describe how you see your role growing over time..."
+          },
+
+          {
+            id: "production_focus",
+            label:
+              "Would you prefer focusing primarily on production?",
+            placeholder:
+              "Tell us what your ideal workday would look like..."
+          },
+
+          {
+            id: "delegated_tasks",
+            label:
+              "What responsibilities would you need someone else to handle?",
+            placeholder:
+              "Marketing, websites, online sales, accounting, customer service..."
+          },
+
+          {
+            id: "decision_making",
+            label:
+              "How involved would you like to be in business decisions?",
+            placeholder:
+              "Describe how you would like to participate in planning and decision-making..."
+          }
+
+        ]
+      }
+
+    ];
+
+    const STORAGE_KEY = "kristian_business_discovery_v1";
+
+    let answers = {};
+    let currentSection = 0;
+
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "{}"
+      );
+
+      answers = saved.answers || {};
+
+      currentSection =
+        Number.isInteger(saved.currentSection)
+        && saved.currentSection >= 0
+        && saved.currentSection <= sections.length
+          ? saved.currentSection
+          : 0;
+
+    } catch (error) {
+      answers = {};
+      currentSection = 0;
+    }
+
+    const formCard = document.getElementById("formCard");
+    const sectionNav = document.getElementById("sectionNav");
+
+    function saveAnswers() {
+
+      try {
+
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            answers,
+            currentSection
+          })
+        );
+
+        document.getElementById("saveStatus").textContent =
+          "✓ Progress saved automatically on this device.";
+
+      } catch (error) {
+
+        document.getElementById("saveStatus").textContent =
+          "Automatic saving unavailable. Download your answers before leaving.";
+
+      }
+
+      updateProgress();
+      renderNavigation();
+    }
+
+    function isAnswered(question) {
+
+      const value = answers[question.id];
+
+      if (question.type === "checkbox") {
+        return Array.isArray(value) && value.length > 0;
+      }
+
+      return typeof value === "string" && value.trim() !== "";
+    }
+
+    function getAllQuestions() {
+      return sections.flatMap(section => section.questions);
+    }
+
+    function updateProgress() {
+
+      const allQuestions = getAllQuestions();
+
+      const completed = allQuestions.filter(isAnswered).length;
+
+      const percentage = Math.round(
+        completed / allQuestions.length * 100
+      );
+
+      const bar = document.getElementById("progressBar");
+
+      bar.style.width = percentage + "%";
+
+      bar.setAttribute("aria-valuenow", percentage);
+
+      document.getElementById("progressText").textContent =
+        `${completed} of ${allQuestions.length} answered • ${percentage}%`;
+
+    }
+
+    function renderNavigation() {
+
+      sectionNav.innerHTML = "";
+
+      sections.forEach((section, index) => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "nav-button";
+
+        const completed =
+          section.questions.every(isAnswered);
+
+        if (index === currentSection) {
+          button.classList.add("active");
+          button.setAttribute("aria-current", "step");
+        }
+
+        if (completed) {
+          button.classList.add("completed");
+        }
+
+        const number = document.createElement("span");
+
+        number.className = "nav-number";
+
+        number.textContent =
+          completed
+            ? `✓ SECTION ${index + 1}`
+            : `SECTION ${index + 1}`;
+
+        button.appendChild(number);
+
+        button.appendChild(
+          document.createTextNode(section.shortTitle)
+        );
+
+        button.addEventListener("click", () => {
+          goToSection(index);
+        });
+
+        sectionNav.appendChild(button);
+
+      });
+
+    }
+
+    function goToSection(index) {
+
+      currentSection = index;
+
+      saveAnswers();
+
+      if (index === sections.length) {
+        renderReview();
+      } else {
+        renderSection();
+      }
+
+      formCard.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+    }
+
+    function createButton(text, className, action) {
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "btn " + className;
+      button.textContent = text;
+
+      button.addEventListener("click", action);
+
+      return button;
+
+    }
+
+    function renderSection() {
+
+      const section = sections[currentSection];
+
+      formCard.innerHTML = "";
+
+      const tag = document.createElement("span");
+
+      tag.className = "section-tag";
+
+      tag.textContent =
+        `SECTION ${currentSection + 1} OF ${sections.length}`;
+
+      formCard.appendChild(tag);
+
+      const title = document.createElement("h2");
+
+      title.textContent = section.title;
+
+      formCard.appendChild(title);
+
+      const description = document.createElement("p");
+
+      description.className = "description";
+
+      description.textContent = section.description;
+
+      formCard.appendChild(description);
+
+      section.questions.forEach((question, index) => {
+
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "question";
+
+        const label = document.createElement(
+          question.type === "checkbox" ? "div" : "label"
+        );
+
+        label.className = "question-label";
+
+        label.id = "label-" + question.id;
+
+        if (question.type !== "checkbox") {
+          label.htmlFor = question.id;
+        }
+
+        const number = document.createElement("span");
+
+        number.className = "question-number";
+
+        number.textContent = `${index + 1}.`;
+
+        label.appendChild(number);
+
+        label.appendChild(
+          document.createTextNode(question.label)
+        );
+
+        wrapper.appendChild(label);
+
+        if (question.hint) {
+
+          const hint = document.createElement("span");
+
+          hint.className = "hint";
+          hint.textContent = question.hint;
+
+          wrapper.appendChild(hint);
+
+        }
+
+        if (question.type === "checkbox") {
+
+          const grid = document.createElement("div");
+
+          grid.className = "checkbox-grid";
+
+          grid.setAttribute("role", "group");
+
+          grid.setAttribute(
+            "aria-labelledby",
+            "label-" + question.id
+          );
+
+          const selected =
+            Array.isArray(answers[question.id])
+              ? answers[question.id]
+              : [];
+
+          question.options.forEach(option => {
+
+            const optionLabel = document.createElement("label");
+
+            optionLabel.className = "checkbox-option";
+
+            const input = document.createElement("input");
+
+            input.type = "checkbox";
+            input.value = option;
+            input.checked = selected.includes(option);
+
+            input.addEventListener("change", () => {
+
+              const checkedOptions = Array.from(
+                grid.querySelectorAll("input:checked")
+              ).map(item => item.value);
+
+              answers[question.id] = checkedOptions;
+
+              saveAnswers();
+
+            });
+
+            optionLabel.appendChild(input);
+
+            optionLabel.appendChild(
+              document.createTextNode(option)
+            );
+
+            grid.appendChild(optionLabel);
+
+          });
+
+          wrapper.appendChild(grid);
+
+        } else {
+
+          const textarea = document.createElement("textarea");
+
+          textarea.id = question.id;
+
+          textarea.placeholder =
+            question.placeholder || "Enter your answer...";
+
+          textarea.value = answers[question.id] || "";
+
+          textarea.rows =
+            question.id === "design_examples" ? 6 : 3;
+
+          textarea.addEventListener("input", () => {
+
+            answers[question.id] = textarea.value;
+
+            saveAnswers();
+
+          });
+
+          wrapper.appendChild(textarea);
+
+        }
+
+        formCard.appendChild(wrapper);
+
+      });
+
+      const actions = document.createElement("div");
+
+      actions.className = "actions";
+
+      if (currentSection > 0) {
+
+        actions.appendChild(
+          createButton(
+            "← Previous",
+            "btn-secondary",
+            () => goToSection(currentSection - 1)
+          )
+        );
+
+      }
+
+      actions.appendChild(
+        createButton(
+          "Save Progress",
+          "btn-outline",
+          () => {
+            saveAnswers();
+
+            document.querySelector(".progress-card")
+              .scrollIntoView({ behavior: "smooth" });
+          }
+        )
+      );
+
+      actions.appendChild(
+        createButton(
+          currentSection === sections.length - 1
+            ? "Review Answers →"
+            : "Next Section →",
+
+          "btn-primary",
+
+          () => goToSection(currentSection + 1)
+        )
+      );
+
+      formCard.appendChild(actions);
+
+    }
+
+    function formatAnswer(question) {
+
+      const answer = answers[question.id];
+
+      if (!isAnswered(question)) {
+        return "Not answered";
+      }
+
+      if (Array.isArray(answer)) {
+        return answer.map(item => "• " + item).join("\n");
+      }
+
+      return answer.trim();
+
+    }
+
+    function generateReport() {
+
+      let report =
+        "KRISTIAN - BUSINESS DISCOVERY QUESTIONNAIRE\n";
+
+      report +=
+        "Colorado Springs, Colorado\n";
+
+      report +=
+        "Date: " + new Date().toLocaleDateString() + "\n\n";
+
+      sections.forEach((section, index) => {
+
+        report +=
+          `${index + 1}. ${section.title.toUpperCase()}\n`;
+
+        report +=
+          "----------------------------------------\n\n";
+
+        section.questions.forEach(question => {
+
+          report += question.label + "\n";
+
+          report += formatAnswer(question) + "\n\n";
+
+        });
+
+        report += "\n";
+
+      });
+
+      return report;
+
+    }
+
+    function downloadAnswers() {
+
+      const file = new Blob(
+        [generateReport()],
+        { type: "text/plain;charset=utf-8" }
+      );
+
+      const url = URL.createObjectURL(file);
+
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "Kristian-Business-Answers.txt";
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      showMessage("Your answers have been downloaded.");
+
+    }
+
+    async function copyAnswers() {
+
+      try {
+
+        await navigator.clipboard.writeText(generateReport());
+
+        showMessage(
+          "Answers copied! You can now paste them into WhatsApp, Messenger or email."
+        );
+
+      } catch (error) {
+
+        const existing = document.getElementById("manualCopy");
+
+        if (existing) existing.remove();
+
+        const textarea = document.createElement("textarea");
+
+        textarea.id = "manualCopy";
+        textarea.value = generateReport();
+        textarea.rows = 10;
+
+        document.getElementById("message").after(textarea);
+
+        textarea.focus();
+        textarea.select();
+
+        showMessage(
+          "Select and copy the answers below manually."
+        );
+
+      }
+
+    }
+
+    async function shareAnswers() {
+
+      if (navigator.share) {
+
+        try {
+
+          await navigator.share({
+            title: "Kristian's Business Discovery",
+            text: generateReport()
+          });
+
+        } catch (error) {
+
+          if (error.name !== "AbortError") {
+            await copyAnswers();
+          }
+
+        }
+
+      } else {
+
+        await copyAnswers();
+
+      }
+
+    }
+
+    function showMessage(text) {
+
+      const message = document.getElementById("message");
+
+      if (message) {
+        message.textContent = text;
+      }
+
+    }
+
+    function renderReview() {
+
+      formCard.innerHTML = "";
+
+      const tag = document.createElement("span");
+
+      tag.className = "section-tag";
+      tag.textContent = "FINAL REVIEW";
+
+      formCard.appendChild(tag);
+
+      const title = document.createElement("h2");
+
+      title.textContent = "Your business ideas";
+
+      formCard.appendChild(title);
+
+      const description = document.createElement("p");
+
+      description.className = "description";
+
+      description.textContent =
+        "Review your answers below. You can go back to any section to make changes before sharing your ideas with Milton.";
+
+      formCard.appendChild(description);
+
+      const unanswered =
+        getAllQuestions().filter(q => !isAnswered(q)).length;
+
+      const notice = document.createElement("div");
+
+      notice.className = "notice";
+
+      notice.textContent =
+        unanswered === 0
+          ? "Great work, Kristian! You have completed all six sections. You can now share your answers."
+          : `You have ${unanswered} unanswered questions. You can complete them now or share your current progress.`;
+
+      formCard.appendChild(notice);
+
+      const reviewActions = document.createElement("div");
+
+      reviewActions.className = "review-actions";
+
+      reviewActions.appendChild(
+        createButton(
+          "Share Answers",
+          "btn-primary",
+          shareAnswers
+        )
+      );
+
+      reviewActions.appendChild(
+        createButton(
+          "Copy Answers",
+          "btn-secondary",
+          copyAnswers
+        )
+      );
+
+      reviewActions.appendChild(
+        createButton(
+          "Download Answers",
+          "btn-secondary",
+          downloadAnswers
+        )
+      );
+
+      reviewActions.appendChild(
+        createButton(
+          "Print / Save PDF",
+          "btn-outline",
+          () => window.print()
+        )
+      );
+
+      formCard.appendChild(reviewActions);
+
+      const message = document.createElement("p");
+
+      message.id = "message";
+
+      message.setAttribute("role", "status");
+
+      formCard.appendChild(message);
+
+      sections.forEach((section, index) => {
+
+        const sectionWrapper = document.createElement("div");
+
+        sectionWrapper.className = "review-section";
+
+        const sectionTitle = document.createElement("h3");
+
+        sectionTitle.textContent =
+          `${index + 1}. ${section.title}`;
+
+        sectionWrapper.appendChild(sectionTitle);
+
+        section.questions.forEach(question => {
+
+          const item = document.createElement("div");
+
+          item.className = "review-item";
+
+          const questionTitle = document.createElement("div");
+
+          questionTitle.className = "review-question";
+
+          questionTitle.textContent = question.label;
+
+          const answer = document.createElement("div");
+
+          answer.className = "review-answer";
+
+          if (!isAnswered(question)) {
+            answer.classList.add("incomplete");
+          }
+
+          answer.textContent = formatAnswer(question);
+
+          item.appendChild(questionTitle);
+          item.appendChild(answer);
+
+          sectionWrapper.appendChild(item);
+
+        });
+
+        sectionWrapper.appendChild(
+          createButton(
+            "Edit This Section",
+            "btn-outline",
+            () => goToSection(index)
+          )
+        );
+
+        formCard.appendChild(sectionWrapper);
+
+      });
+
+      const actions = document.createElement("div");
+
+      actions.className = "actions";
+
+      actions.appendChild(
+        createButton(
+          "← Back to Questions",
+          "btn-secondary",
+          () => goToSection(sections.length - 1)
+        )
+      );
+
+      actions.appendChild(
+        createButton(
+          "Share My Answers",
+          "btn-primary",
+          shareAnswers
+        )
+      );
+
+      formCard.appendChild(actions);
+
+    }
+
+    renderNavigation();
+    updateProgress();
+
+    if (currentSection === sections.length) {
+      renderReview();
+    } else {
+      renderSection();
+    }
+
+  </script>
+
+</body>
+</html>
