@@ -520,7 +520,40 @@
 <nav id="studyNav" class="study-nav" aria-label="Business modules" hidden>
 <button type="button" id="workbookTab" class="btn btn-outline" aria-pressed="true">Discovery Workbook</button>
 <button type="button" id="assessmentTab" class="btn btn-outline" aria-pressed="false">Launch Assessment</button>
+<button type="button" id="budgetTab" class="btn btn-outline" aria-pressed="false" hidden>Budget &amp; Approvals</button>
 </nav>
+<style>
+#budgetPanel input,#budgetPanel select,#budgetPanel textarea,#budgetReview textarea{font:inherit;width:100%;margin:.25rem 0 .7rem;padding:.55rem;border:1px solid var(--border);border-radius:8px}
+#budgetPanel label,#budgetReview label{display:block}
+#budgetPanel article{border-top:1px solid var(--border);margin-top:1rem;padding-top:.6rem}
+#budgetPanel button,#budgetReview button{margin:.25rem .35rem .25rem 0}
+#budgetLink{overflow-wrap:anywhere}
+</style>
+<section id="budgetPanel" class="form-card" hidden>
+<h2>Budget &amp; Approvals</h2>
+<form id="budgetCreate">
+<label>Request title<input name="title" maxlength="120" required></label>
+<label>Category<select name="category"><option>Samples</option><option>Equipment</option><option>Supplies</option><option>Digital</option><option>Marketing</option><option>Other</option></select></label>
+<label>Amount requested (USD)<input name="amount" type="number" min=".01" max="1000000" step=".01" required></label>
+<label>What this pays for and why it is needed<textarea name="purpose" maxlength="1500" required></textarea></label>
+<button class="btn btn-primary">Create approval request</button>
+</form>
+<div id="budgetLink" hidden><label>Private approval link for Dad<input id="budgetLinkField" readonly></label><button id="budgetCopy" type="button" class="btn btn-outline">Copy link</button><p>Anyone with this link can decide on this request. Share it directly with Dad. It expires in 30 days.</p></div>
+<p id="budgetStatus" role="status"></p>
+<button id="budgetRefresh" type="button" class="btn btn-outline">Refresh requests</button>
+<p id="budgetTotals"></p>
+<div id="budgetRequests"></div>
+</section>
+<section id="budgetReview" class="form-card" hidden>
+<h2>Review a budget request</h2>
+<div id="budgetReviewDetails"></div>
+<form id="budgetDecision" hidden>
+<label>Note (optional)<textarea name="note" maxlength="500"></textarea></label>
+<button class="btn btn-primary" name="decision" value="approved">Approve amount</button>
+<button class="btn btn-outline" name="decision" value="declined">Decline request</button>
+</form>
+<p id="budgetReviewStatus" role="status"></p>
+</section>
 <section id="assessment" class="form-card" aria-labelledby="assessmentTitle" hidden>
 <h2 id="assessmentTitle" tabindex="-1">Launch Assessment</h2>
 <p id="assessmentIntro"></p>
@@ -1625,7 +1658,8 @@ rev=r.revision;answers=r.answers;snapshot=JSON.stringify(answers);editable=!view
 $('heading').textContent=viewer?'Milton · Response dashboard':r.submitted?'Answers submitted':'Kristian · Your workbook';
 note(viewer?'Read only. Refreshes every 15 seconds.':editable?'Milton can see your drafts as you work.':'Your answers are locked. You can still download a copy.');
 assessmentProfile(viewer);
-$('book').hidden=!$('assessment').hidden;
+$('budgetTab').hidden=!viewer;
+$('book').hidden=!$('assessment').hidden||!$('budgetPanel').hidden;
 sectionNav.hidden=!editable;updateProgress();
 statusText((r.submitted?'Submitted':'Draft')+' · '+new Date(r.updated_at).toLocaleString());
 if(editable){
@@ -1657,6 +1691,7 @@ $('retry').onclick=()=>flush();
 window.onbeforeunload=e=>{if(busy||dirty){e.preventDefault();e.returnValue=''}};
 async function init(){
 client=window.supabase.createClient('https://jnvnedibicadrmipyvmp.supabase.co','sb_publishable_D7g7KjAhMn7B8zzzQcHpSw_Qg3AlGnX',{auth:{storage:sessionStorage,flowType:'implicit'}});
+if(budgetToken){await showDadReview();return;}
 const {data:{session},error}=await client.auth.getSession();clean();
 if(problem||error||!session){$('signin').hidden=false;note(problem||error||mode?'This link could not be used. Enter your email and choose Set or reset password.':'Enter your account details.');return}
 if(mode==='invite'||mode==='recovery')sessionStorage.setItem('km-setup',session.user.id);
@@ -1731,6 +1766,9 @@ form.hidden = false;
 
 function assessmentShow(open) {
 if (!assessmentProfileReady) return;
+$('budgetPanel').hidden=true;
+$('budgetTab').setAttribute('aria-pressed','false');
+clearBudgetLink();
 $('book').hidden = open;
 $('assessment').hidden = !open;
 $('assessmentTab').setAttribute('aria-pressed', String(open));
@@ -1835,6 +1873,136 @@ assessmentSaving = false;
 }
 };
 
+
+const budgetToken = params.get('budget');
+const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const dollars = cents => money.format(cents/100);
+const budgetStatus = message => $('budgetStatus').textContent = message;
+let createAttempt;
+function newBudgetToken() {
+ return Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+async function budgetCall(action,payload={}) {
+ const {data,error}=await client.rpc('apparel_budget_manage',{p_action:action,p_payload:payload});
+ if(error) throw error;
+ return data;
+}
+function showApprovalLink(token) {
+ const url = new URL(location.pathname,location.origin);
+ url.hash=new URLSearchParams({budget:token}).toString();
+ $('budgetLinkField').value=url.href;
+ $('budgetLink').hidden=false;
+ $('budgetLinkField').focus();
+ $('budgetLinkField').select();
+}
+$('budgetCopy').onclick=async()=>{
+ try { await navigator.clipboard.writeText($('budgetLinkField').value);budgetStatus('Link copied. You can send it directly to Dad.'); }
+ catch { $('budgetLinkField').select();budgetStatus('Use Ctrl+C or Command+C to copy the selected link.'); }
+};
+$('budgetCreate').onsubmit=async e=>{
+ e.preventDefault();
+ const form=e.currentTarget, submit=form.querySelector('button');
+ const v=Object.fromEntries(new FormData(form));
+ const payload={title:v.title,category:v.category,purpose:v.purpose,cents:Math.round(Number(v.amount)*100)};
+ const signature=JSON.stringify(payload);
+ if(createAttempt?.signature!==signature) createAttempt={signature,id:crypto.randomUUID(),token:newBudgetToken()};
+ submit.disabled=true;
+ try{
+  await budgetCall('create',{...payload,id:createAttempt.id,token:createAttempt.token});
+  showApprovalLink(createAttempt.token);
+  createAttempt=undefined;form.reset();
+  budgetStatus('Request created and awaiting approval.');
+  await loadBudgets();
+ }catch{budgetStatus('Could not confirm the request. Retry with the same details.');}
+ finally{submit.disabled=false;}
+};
+async function loadBudgets(){
+ try{
+  const rows=await budgetCall('list');
+  const root=$('budgetRequests');
+  root.replaceChildren();
+  let pending=0,approved=0,spent=0;
+  for(const row of rows){
+   const actual=row.expenses.reduce((sum,expense)=>sum+expense.cents,0);
+   spent+=actual;
+   if(row.status==='approved') approved+=row.requested_cents;
+   if(row.status==='pending') pending+=row.requested_cents;
+   const article=studyElement('article');
+   article.append(studyElement('h3',row.title),studyElement('p',
+    row.category+' · '+row.status+' · '+dollars(row.requested_cents)),studyElement('p',row.purpose));
+   if(row.decided_at) article.append(studyElement('p','Decision recorded '+new Date(row.decided_at).toLocaleString()+(row.decision_note?' · '+row.decision_note:'')));
+   if(row.status==='pending'){
+    const rotate=studyElement('button','Generate a new approval link');
+    rotate.type='button';rotate.className='btn btn-outline';
+    rotate.onclick=async()=>{
+     if(!confirm('Replace the existing approval link?')) return;
+     rotate.disabled=true;
+     const token=newBudgetToken();
+     try{await budgetCall('rotate',{id:row.id,token});showApprovalLink(token);budgetStatus('New link ready. The earlier link is inactive.');}
+     catch{budgetStatus('Could not create a new link. Refresh and try again.');}
+     finally{rotate.disabled=false;}
+    };
+    article.append(rotate);
+   }
+   if(row.status==='approved'){
+    article.append(studyElement('p','Spent '+dollars(actual)+' · '+(actual>row.requested_cents?
+     'Over approved amount by '+dollars(actual-row.requested_cents):dollars(row.requested_cents-actual)+' remaining')));
+    const expenses=studyElement('ul');
+    row.expenses.forEach(expense=>expenses.append(studyElement('li',expense.date+' · '+expense.label+' · '+dollars(expense.cents))));
+    const form=studyElement('form');
+    form.innerHTML='<label>Expense date<input type="date" name="date" required></label><label>Vendor or expense description<input name="label" maxlength="240" required></label><label>Actual amount (USD)<input type="number" name="amount" required min=".01" max="1000000" step=".01"></label><button class="btn btn-outline">Log expense</button>';
+    let lastAttempt;
+    form.onsubmit=async e=>{
+     e.preventDefault();
+     const submit=form.querySelector('button');submit.disabled=true;
+     const v=Object.fromEntries(new FormData(form));
+     const signature=JSON.stringify(v);
+     if(lastAttempt?.signature!==signature)lastAttempt={signature,id:crypto.randomUUID()};
+     try{await budgetCall('expense',{id:row.id,expense_id:lastAttempt.id,label:v.label,date:v.date,cents:Math.round(Number(v.amount)*100)});
+      budgetStatus('Expense recorded.'); await loadBudgets();
+     }catch{budgetStatus('Could not confirm the expense. Retry with the same details.');}
+     finally{submit.disabled=false;}
+    };
+    const log=studyElement('details');log.append(studyElement('summary','Log actual spending'),form);
+    article.append(expenses,log);
+   }
+   root.append(article);
+  }
+  $('budgetTotals').textContent='Pending '+dollars(pending)+' · Approved '+dollars(approved)+' · Spent '+dollars(spent)+' · Net remaining '+dollars(approved-spent);
+  if(!rows.length)root.append(studyElement('p','No budget requests yet.'));
+ }catch{budgetStatus('Could not load requests. Use Refresh requests to try again.');}
+}
+$('budgetRefresh').onclick=loadBudgets;
+$('budgetTab').onclick=()=>{
+ clearBudgetLink();
+ $('budgetPanel').hidden=false;$('book').hidden=true;$('assessment').hidden=true;
+ for(const id of ['workbookTab','assessmentTab','budgetTab'])$(id).setAttribute('aria-pressed',String(id==='budgetTab'));
+ loadBudgets();
+};
+function clearBudgetLink(){
+ $('budgetLinkField').value='';$('budgetLink').hidden=true;
+}
+async function showDadReview(decision=null,note=null){
+ $('account').hidden=true;
+ $('budgetReview').hidden=false;
+ const status=$('budgetReviewStatus'), form=$('budgetDecision');
+ const root=$('budgetReviewDetails');
+ status.textContent=decision?'Recording your decision…':'Loading request…';
+ const {data,error}=await client.rpc('apparel_budget_review',{p_token:budgetToken,p_decision:decision,p_note:note});
+ if(error){status.textContent='The request could not be loaded or updated. Please retry.';return;}
+ if(!data){form.hidden=true;status.textContent='This approval link is invalid or expired. Ask Milton for a fresh link.';return;}
+ root.replaceChildren(studyElement('h3',data.title),studyElement('p',data.category+' · '+dollars(data.requested_cents)),studyElement('p',data.purpose));
+ form.hidden=data.status!=='pending';
+ status.textContent=data.status==='pending'?'Choose a decision below.':'Decision recorded: '+data.status+(data.decision_note?' · '+data.decision_note:'');
+}
+$('budgetDecision').onsubmit=async e=>{
+ e.preventDefault();
+ const form=e.currentTarget, value=e.submitter?.value;
+ if(!value || !confirm(value==='approved'?'Approve this amount?':'Decline this request?'))return;
+ const buttons=form.querySelectorAll('button');buttons.forEach(button=>button.disabled=true);
+ try{await showDadReview(value,new FormData(form).get('note'));}
+ finally{buttons.forEach(button=>button.disabled=false);}
+};
+
 init().catch(()=>note('Unable to connect. Check your internet connection and reload.'));
 </script></body></html>
-
